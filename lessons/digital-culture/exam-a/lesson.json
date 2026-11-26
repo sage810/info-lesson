@@ -1,0 +1,11 @@
+{
+  "unit": "digital-culture",
+  "unitTitle": "디지털 문화",
+  "no": "exam-a",
+  "title": "디지털 문화 수행평가 A형",
+  "shell": "standalone",
+  "status": "live",
+  "submit": true,
+  "apiUrl": "https://script.google.com/macros/s/AKfycbxcGUu7Rd6-ZQnNShumVDw3BcgwxrTWrWd5OCAo50intfM59ih30t9wTnIQodG259nwtw/exec",
+  "teacherKeyFile": "apps-script-digital-exam/teacher.local.json"
+}

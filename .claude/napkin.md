@@ -39,7 +39,9 @@
 ## Shell & Command Reliability
 0. **[2026-11-11] 선생님이 「구글 드라이브 …docx」로 양식을 주면 — 커넥터 `download_file_content` 는 base64 덩어리라 파일로 옮기기 어려움**
    Do instead: `search_files`(title contains) → `read_file_content` 로 글을 바로 읽는다(표·목록이 마크다운으로 옴, docx-read.mjs 불필요). 지운 칸(도입·정리 등)이 있는지 「✍️ 여기부터 작성」~「📎 참고」 사이를 꼭 본다.
-0. **[2026-11-10] 수행평가 채점 시트·Apps Script 는 학교 계정(goedu.kr)에만 있음 — Claude 의 구글 시트·드라이브 커넥터(gmail 계정)로는 안 보이고, gws 는 로그인 안 됨. clasp 는 학교 계정으로 로그인돼 있음**
+0. **[2026-11-10] 수행평가 채점 시트·Apps Script 는 학교 계정(goedu.kr)에 있음 — gws 는 로그인 안 됨. clasp 는 학교 계정으로 로그인돼 있음**
+   (2026-11-26) 선생님이 시트 주소를 주면 **구글 시트 커넥터로 읽고 쓸 수 있다**(디지털 문화·인공지능 논술형 확인) — 탭 추가·수식 같은 시트 손질은 커넥터로, 스크립트 동작을 바꿀 땐 아래 clasp 순서. 「결시」·「명단」 탭은 코드에 없고 시트에 둔 수식이라 새 시트를 만들면 직접 넣어야 함.
+   (2026-11-26) answers.json 을 고치고 `exam-key --send` 를 빠뜨리면 시트 「설정」(채점 도우미·자동 채점이 쓰는 기준·문제 글)이 예전 것으로 남음 — 고친 뒤 꼭 보내고 커넥터로 F·H 열을 읽어 확인. 디지털 문화 스크립트는 `clasp list` 에서 「2026-2 디지털 문화…」.
    Do instead: 시트를 바꿔야 하면 Code.gs 에 기능(+ 선생님 열쇠 `?action=…`)을 넣고 가짜 시트 vm 시험 → scratchpad 에 `clasp clone` → clone 이 저장소 Code.gs 와 같은지 비교 → `clasp push` → `clasp create-version` → `clasp update-deployment <apiUrl 의 배포 ID> -V n`(주소 그대로) → 주소의 `version` 확인 → 열쇠로 호출(열쇠는 출력 금지). 라이브 시험 주소라 선생님 허락 먼저.
 0. **[2026-11-07] Bash 에 `gh` 가 없음(command not found) · 비공개 저장소는 GitHub API 가 404**
    Do instead: 공개 저장소는 Node `fetch` 로 api.github.com 을 읽고, 비공개는 `git clone --no-checkout` 뒤 `git show HEAD:<파일>`(git 자격 증명은 있음).
@@ -93,6 +95,7 @@
    Do instead: 표시는 시작 때 지우지 말고 「진행 중」 값으로 바꾸고, 다 끝났고 그 사이 값이 안 바뀌었을 때만 끈다. 한 번에 쓰는 시간은 넉넉히(150초) — 마지막 외부 호출(재시도 포함)까지 6분 안. 가짜 시험에 「끊긴 상태에서 다음 트리거」 경우를 넣는다.
 4-2. **[2026-11-18] 채점 도우미 점수 버튼이 클릭마다 google.script.run 을 따로 보내면 잠금 차례(tryLock 20초)를 못 받은 클릭이 BUSY 로 조용히 빠짐 — 화면은 이미 눌린 모양, 경고는 「적용」 뒤 다시 불러오기 문구에 덮임(엔트리·인공지능 A·B형·디지털 문화 세 도우미 모두 고침)**
    Do instead: 점수는 화면에서 한 줄로 세워(같은 칸은 마지막 값) 묶음 함수(`teacherScores`, 잠금 한 번·칸별 오류)로 하나씩 보내고, 실패는 저절로 다시 · 칸마다 저장 표시 · 따로 붙는 저장 상태 줄. 다시 불러오기(`load`)는 언제나 저장 줄이 빈 뒤에. 시험은 scratchpad 하네스(진짜 Code.gs + 진짜 TEACHER_HTML 을 가상 시계로) + Edge 리허설.
+   (2026-11-26 재검수) scratchpad 는 세션이 바뀌면 지워짐 — 하네스는 `page.addInitScript` 로 가짜 google.script.run 을 넣고 `page.route` 가짜 주소로 연다(`setContent` 빈 페이지엔 init 스크립트가 안 붙음). 기대값 계산은 「같은 단추 0.4초 안 두 번 = 한 번」(더블클릭 막기, 의도된 동작)을 반영해야 한다 — 안 그러면 가짜 실패. 고치기 전 커밋(8622710)으로 같은 리허설을 돌려 실패하는지도 본다.
 5. **[2026-09-29] 4탭 활동지 시간표·급식이 "–"로 빔 = NEIS 스냅샷 기간이 끝난 것**
    (인증키 없는 실시간 조회는 pIndex 를 무시하고 샘플 5행만 줘서 스냅샷을 못 메움)
    Do instead: `pwsh scripts/fetch-neis.ps1 -TimetableWeeks 8` → `npm run neis` → check → push.

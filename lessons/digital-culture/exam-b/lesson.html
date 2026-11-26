@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디지털 문화 수행평가 B형</title>
+<!-- 수행평가(논술형 시험지). 원자료: 수행평가 양식_디지털문화.docx(2026-11-17) · B형 = A형(digital-culture/exam-a)과 같고 문항 1·2 〈자료〉만 다름(2026-11-26 — 문항 3 은 A형과 같음)(선생님 2026-11-17) · 기획: spec.md
+     이 파일에는 어떤 답도, 채점 기준도 넣지 않는다(채점 표시 없음). 동작: shared/partials/exam.js -->
+<style>
+@font-face{font-family:'GangwonEdu';font-style:normal;font-weight:400;font-display:swap;src:url(msi-asset:shared/fonts/GangwonEdu-400.woff2) format('woff2');}
+@font-face{font-family:'CookieRun';font-style:normal;font-weight:700;font-display:swap;src:url(msi-asset:shared/fonts/CookieRun-700.woff2) format('woff2');}
+@font-face{font-family:'Maplestory';font-style:normal;font-weight:300;font-display:swap;src:url(msi-asset:shared/fonts/Maplestory-300.woff2) format('woff2');}
+@font-face{font-family:'Maplestory';font-style:normal;font-weight:700;font-display:swap;src:url(msi-asset:shared/fonts/Maplestory-700.woff2) format('woff2');}
+@font-face{font-family:'Silkscreen';font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F;src:url(msi-asset:shared/fonts/Silkscreen-400.woff2) format('woff2');}
+
+/* 차분한 스티커 톤 — design-sticker/tokens.json 값(크림 종이 + 점무늬 · 갈색 잉크 · 아래로 번지는 그림자 · 둥근 모서리 22/18/14/12/8)에
+   카드 머리만 스티커 파스텔을 한 단계 옅게. 캐릭터 그림·움직임 없음, 이모지 최소. 고른 답은 잉크 반전으로만(맞음/틀림 색 없음).
+   글자는 모두 16px 이상(design.md §2.2). 이 시험지만 쓰는 옅은 색은 여기 :root 한 곳에만 둔다. */
+:root{
+  --ink:#4A3B32; --paper:#FFFDF8; --page:#FAF2E1; --grid:#E8D9C0;            /* 스티커 토큰 그대로 */
+  --muted:#857062; --muted-2:#6B5B51; --line:#C9ADA1; --field:#FFFCF6;
+  --focus:#E56A8E;                                                            /* 스티커 포커스 고리(pink-edge) */
+  --head-topic:#FBE3E8; --head-info:#FBF3D2; --head-q1:#E8E3F4; --head-q2:#DDEFE7; --head-q3:#DEEBF3;   /* 스티커 카드 머리를 옅게 */
+  --wg-line:#E2BFAE; --data-bg:#FBF6EC; --tint:#F6EEDF; --tbl-line:#E3D5BD; --cond-bg:#FFF9E6; --ok-bg:#F3FAF6; --fail-bg:#FDF0F2;
+  --butter:#FBEFB4; --mint:#BFE6D6; --peach:#F8CFC4; --white:#fff;            /* 창 단추·과목 알약 · 흰 칸 */
+  --focus-ring:rgba(229,106,142,.18); --sel:rgba(229,106,142,.22); --ink-a16:rgba(74,59,50,.16); --ink-a35:rgba(74,59,50,.35); --white-a45:rgba(255,255,255,.45);
+  --sh-window:0 14px 34px rgba(74,59,50,.14); --sh-card:0 8px 20px rgba(74,59,50,.10); --sh-btn:0 4px 10px rgba(74,59,50,.16); --sh-chip:0 3px 8px rgba(74,59,50,.12);
+  --r:'CookieRun','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:'Maplestory','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-weight:300;font-size:17px;line-height:1.75;
+  background-color:var(--page);background-image:radial-gradient(var(--grid) 1.4px,transparent 1.6px);background-size:22px 22px}
+.page{max-width:920px;margin:auto;padding:28px 20px 70px}
+.window{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:var(--sh-window);overflow:hidden}
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:3px solid var(--ink);
+  background:repeating-linear-gradient(90deg,var(--white-a45) 0 10px,transparent 10px 20px) var(--head-topic);font-family:var(--r);font-weight:700;font-size:18px}
+.win-btns{display:flex;gap:7px}
+.win-btns i{width:18px;height:18px;border:2.5px solid var(--ink);border-radius:50%;background:var(--butter)}
+.win-btns i:nth-child(2){background:var(--mint)} .win-btns i:nth-child(3){background:var(--peach)}
+.content{padding:22px 22px 26px;display:grid;gap:20px}
+
+.card{border:2.5px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--paper);box-shadow:var(--sh-card)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 16px;border-bottom:2.5px solid var(--ink);font-family:'Silkscreen',monospace;font-size:16px;letter-spacing:.04em}
+.bar .r{color:var(--muted-2)}
+.topic .bar{background:var(--head-topic)}
+.topic .body{padding:18px 20px 20px;background:var(--field);text-align:center;display:grid;gap:8px;justify-items:center}
+.unit-pill{font-family:var(--r);font-weight:700;font-size:16px;padding:2px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--butter)}
+.topic h1{margin:0;font-family:'GangwonEdu',var(--r);font-weight:400;font-size:32px;line-height:1.3}
+.info .bar{background:var(--head-info)}
+.info .body{padding:14px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.info label{display:grid;gap:4px;font-family:var(--r);font-weight:700;font-size:16px}
+
+.part.p1 .bar{background:var(--head-q1)} .part.p2 .bar{background:var(--head-q2)} .part.p3 .bar{background:var(--head-q3)}
+.part-head{padding:16px 22px 4px}
+.part-head h2{margin:0;line-height:1.75;font-family:var(--r);font-weight:700;font-size:18px;word-break:keep-all}
+.qs{padding:0 22px 8px}
+
+/* 제시 자료 — 따뜻한 옅은 상자 + 표 */
+.data{margin:12px 22px 4px;padding:14px 16px 16px;border:2px solid var(--ink);border-radius:14px;background:var(--data-bg);display:grid;gap:10px}
+.data-k{margin:0;font-family:var(--r);font-weight:700;font-size:17px}
+.tbl-scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:16px;line-height:1.6;background:var(--white)}
+.tbl th,.tbl td{border:1.5px solid var(--tbl-line);padding:8px 10px;vertical-align:top;text-align:left;word-break:keep-all}
+.tbl thead th{background:var(--tint);font-family:var(--r);font-weight:700;text-align:center}
+.tbl tbody th{background:var(--tint);font-family:var(--r);font-weight:700;white-space:nowrap;text-align:center;vertical-align:middle}
+.tbl .c{text-align:center;white-space:nowrap}
+/* [디지털 문화] (가)~(라) 상황 목록 · 〈자료〉 */
+.sit{margin:0;display:grid;gap:10px}
+.sit-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 14px;border:1.5px solid var(--tbl-line);border-radius:12px;background:var(--white);word-break:keep-all}
+.sit-k{font-family:var(--r);font-weight:700}
+.sit-row p,.data-p{margin:0;word-break:keep-all}
+.data-p{padding:10px 14px;border:1.5px solid var(--tbl-line);border-radius:12px;background:var(--white)}
+.cond p.cond-v{margin:0;word-break:keep-all}
+.nw{white-space:nowrap}
+/* 피드백 2026-11-17 20:48~ — 〈보기〉·<조건> 가운데 · (가)~(라) 이름 옆 원고지 7칸 */
+.data-k{text-align:center}
+.cond-c{text-align:center}
+.cond-c ul{padding-left:0;list-style:none}
+.cond-c li::before{content:"• "}   /* 점을 글 바로 앞에 — PDF(html2canvas)에서 점이 왼쪽 끝으로 떨어지던 것(검수 2026-11-26) */
+.part-field.part-inline{display:flex;align-items:center;justify-content:center;gap:12px}   /* 가운데(피드백 20:56) */
+.part-inline .wg{flex:0 0 264px}
+.part-inline .cnt{display:none}
+/* 피드백 2026-11-26 — 2번 원칙 이름 칸 9칸(8자 답이 한 줄에 남게) · 3번 능력 칸은 줄 끝까지 */
+.part-inline:has([data-wg-cols="9"]) .wg{flex-basis:340px}
+.part-inline.part-wide{justify-content:stretch}
+.part-inline.part-wide .wg{flex:1 1 auto}
+.part-field+.part-field.part-why{margin-top:14px}
+@media (max-width:640px){.part-inline .wg{flex-shrink:1;min-width:0}}   /* 좁은 폰(400px 이하)에서 이름+칸이 카드 밖으로 잘리던 것(검수 2026-11-26) */
+@media (max-width:640px){.nw{white-space:normal;word-break:break-all}}
+.tbl-even{table-layout:fixed}   /* (가)·(나) 두 열을 같은 너비로(선생님 피드백 2026-11-04) */
+.tbl-even .k{width:7em}
+.tbl thead td{background:var(--tint)}
+@media (max-width:640px){.tbl-even{min-width:560px}}   /* 폰: 표만 가로로 밀어 보기 */
+.check{margin:0;padding:0;list-style:none;display:grid;gap:6px;background:var(--white);border:1.5px solid var(--tbl-line);border-radius:12px;padding:10px 14px}
+.check li{display:flex;gap:8px;align-items:flex-start;word-break:keep-all}
+.check li::before{content:'✓';flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin-top:3px;border:2px solid var(--ink);border-radius:6px;background:var(--ink);color:var(--paper);font-family:var(--r);font-weight:700;font-size:16px;line-height:1}   /* 체크된 상자(선생님 피드백 2026-11-04) */
+
+/* 문항 — 상자 대신 점선으로 나눠 차분하게 */
+.q{padding:18px 0 20px;display:grid;gap:12px}
+.q+.q{border-top:2px dashed var(--ink-a16)}
+.q-head{display:flex;gap:10px;align-items:flex-start}
+.q-no{flex:none;min-width:58px;text-align:center;margin-top:2px;padding:1px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--head-q1);font-family:var(--r);font-weight:700;font-size:16px;line-height:1.55;white-space:nowrap}
+.p2 .q-no{background:var(--head-q2)} .p3 .q-no{background:var(--head-q3)}
+.q-text{margin:0;font-size:17px;line-height:1.75;word-break:keep-all}
+.q-text .tag{font-family:var(--r);font-weight:700}
+.note-u{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}   /* 발문 괄호 안 밑줄(선생님 지시 2026-11-04) */
+.pt{white-space:nowrap;font-family:var(--r);font-weight:700;font-size:16px;color:var(--muted-2);margin-left:4px}
+.q-body{display:grid;gap:12px;padding-left:68px}
+.how{margin:0;font-size:16px;color:var(--muted-2)}
+.how-top{text-align:center;word-break:keep-all}
+
+/* 조건 상자 */
+.cond{border:2px dashed var(--line);border-radius:14px;background:var(--cond-bg);padding:10px 14px}
+.cond-k{margin:0 0 4px;font-family:var(--r);font-weight:700;font-size:16px;color:var(--muted-2)}
+.cond ul{margin:0;padding-left:20px;display:grid;gap:3px;word-break:keep-all}
+
+
+#pdfBtn:focus-visible,.link-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* 글자 칸 · 논술 칸 */
+.blank{display:block;width:100%;min-height:44px;padding:9px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--field);color:var(--ink);font:inherit;font-size:17px;line-height:1.75;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word}
+.blank:focus{outline:0;border-color:var(--focus);background:var(--white);box-shadow:0 0 0 3px var(--focus-ring)}
+.blank::placeholder{color:var(--muted)}
+/* 원고지 칸(shared/partials/wongoji.js) — 한 칸에 한 글자, 한 줄 8~20칸(넓이에 맞춤), 칸은 정사각형.
+   선은 옅은 갈색 원고지 선, 줄 사이에 얇은 띠. 글자는 칸 가운데. 입력은 위에 겹친 투명 textarea 가 받는다(선생님 결정 2026-11-04) */
+.wg{position:relative;border:2px solid var(--ink);border-radius:12px;background:var(--field);padding:6px;overflow:hidden}
+.wg.is-focus{border-color:var(--focus);background:var(--white);box-shadow:0 0 0 3px var(--focus-ring)}
+.wg-grid{display:grid;gap:5px}
+.wg-row{display:grid;grid-template-columns:repeat(var(--wg-cols,20),1fr);border:1.5px solid var(--wg-line)}
+.wg-c{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-right:1.5px solid var(--wg-line);font-size:18px;line-height:1;color:var(--ink);overflow:hidden;white-space:pre}
+.wg-c:last-child{border-right:0}
+.wg-c.is-sel{background:var(--sel)}
+.wg textarea.wongoji{position:absolute;inset:0;width:100%;height:100%!important;min-height:0;margin:0;padding:0;border:0;border-radius:12px;opacity:0;resize:none;overflow:hidden;cursor:text;box-shadow:none;caret-color:transparent}
+.wg-caret{position:absolute;display:none;width:2px;background:var(--ink);pointer-events:none}
+.wg-caret.blink{animation:wg-blink 1s step-end infinite}
+@keyframes wg-blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.wg-caret.blink{animation:none}}
+/* Windows 고대비(강제 색) — 테두리 색·그림자가 지워져 포커스와 원고지 커서가 안 보이던 것(검수 2026-11-10) */
+@media (forced-colors:active){
+  .blank:focus,.wg.is-focus{outline:3px solid Highlight;outline-offset:2px}
+  .wg-caret{forced-color-adjust:none;background:CanvasText}
+  .wg-c.is-sel{forced-color-adjust:none;background:Highlight;color:HighlightText}
+}
+.essay-one{display:grid;gap:4px}
+.cnt{justify-self:end;font-size:16px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+.part-field{display:grid;gap:4px}
+.part-field+.part-field{margin-top:8px}
+.part-k{font-family:var(--r);font-weight:700;font-size:16px;word-break:keep-all}
+
+
+.save-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding-top:4px}
+#pdfBtn{cursor:pointer;min-height:52px;padding:10px 26px;border:3px solid var(--ink);border-radius:999px;background:var(--head-topic);color:var(--ink);font-family:var(--r);font-weight:700;font-size:18px;
+  box-shadow:var(--sh-btn);outline:2px dashed var(--ink-a35);outline-offset:-7px;transition:transform .15s}
+#pdfBtn:hover{transform:translateY(-2px)}
+#pdfBtn:active{transform:translateY(1px)}
+#pdfBtn[aria-busy="true"]{opacity:.6;pointer-events:none}
+.save-guide{flex-basis:100%;margin:0;text-align:center;font-size:16px}
+.save-status{flex-basis:100%;margin:0;font-size:16px}
+.save-status:empty{display:none}
+.save-status.ok{padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--ok-bg)}
+.save-status.fail{padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--fail-bg)}
+.link-btn{cursor:pointer;min-height:44px;margin:0 6px;padding:5px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font-family:var(--r);font-weight:700;font-size:16px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 32px);padding:10px 16px;border:2.5px solid var(--ink);border-radius:14px;background:var(--white);box-shadow:var(--sh-btn);font-family:var(--r);font-weight:700;font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+@media (max-width:640px){
+  .page{padding:10px 8px 80px}
+  .content{padding:14px 11px 18px}
+  .info .body{grid-template-columns:1fr 1fr}
+  .topic h1{font-size:27px}
+  .qs,.part-head{padding-left:13px;padding-right:13px}
+  .data{margin-left:13px;margin-right:13px;padding:12px}
+  .q-body{padding-left:0}
+  .q-head{flex-direction:column;gap:6px}
+}
+@media (prefers-reduced-motion:reduce){.toast,#pdfBtn{transition:none}#pdfBtn:hover,#pdfBtn:active{transform:none}}
+@media print{
+  body{background:var(--white)}
+  .page{padding:0}
+  .window{border:0;box-shadow:none}
+  .titlebar,.no-pdf,.toast{display:none!important}
+  .card{box-shadow:none;break-inside:auto}
+  .q{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main class="page"><article class="window">
+<header class="titlebar"><span>신현중학교 정보</span><span class="win-btns" aria-hidden="true"><i></i><i></i><i></i></span></header>
+<section class="content" id="sheetPrintArea">
+
+<section class="card topic"><header class="bar"><span>PERFORMANCE_TEST</span><span class="r">DIGITAL · ESSAY · B</span></header>
+  <div class="body"><span class="unit-pill">디지털 문화</span><h1>디지털 문화 수행평가 B형</h1></div></section>
+
+<section class="card info"><header class="bar"><span>MY_INFO</span></header><div class="body">
+  <label>학년<textarea class="blank" rows="1" aria-label="학년" inputmode="numeric" autocomplete="off" spellcheck="false"></textarea></label>
+  <label>반<textarea class="blank" rows="1" aria-label="반" inputmode="numeric" autocomplete="off" spellcheck="false"></textarea></label>
+  <label>번호<textarea class="blank" rows="1" aria-label="번호" inputmode="numeric" autocomplete="off" spellcheck="false"></textarea></label>
+  <label>이름<textarea class="blank" rows="1" aria-label="이름" placeholder="이름을 적어요" autocomplete="off" spellcheck="false"></textarea></label>
+</div></section>
+
+<!-- ============ 문항 1 ============ -->
+<section class="card part p1"><header class="bar"><span>QUESTION_1</span><span class="r">2 ITEMS</span></header>
+  <div class="part-head"><h2>문항 1. 다음 (가)~(라)의 상황을 읽고 물음에 답하시오.</h2></div>
+  <div class="data">
+    <p class="data-k">〈자료〉</p>
+    <div class="sit">
+      <div class="sit-row row-cut"><span class="sit-k">(가)</span><p>수환이는 유튜브 댓글에서 “로블록스 공식 이벤트! 무료 로벅스 10,000개 지급”이라는 글을 보고 링크를 눌렀다. 로블록스와 똑같이 생긴 화면에 아이디와 비밀번호를 입력했는데, 다음 날 계정에 로그인할 수 없었고 모아 둔 아이템도 사라졌다.</p></div>
+      <div class="sit-row row-cut"><span class="sit-k">(나)</span><p>민석이는 친구가 알려 준 사이트에서 ‘무료 게임 핵’ 프로그램을 내려받아 실행했다. 다음 날 컴퓨터를 켜자 화면에 “당신의 파일은 모두 암호화되었습니다. 파일을 되찾으려면 3일 안에 50만 원을 보내세요.”라는 문구가 떴고, 저장해 둔 수행평가 파일이 열리지 않았다.</p></div>
+      <div class="sit-row row-cut"><span class="sit-k">(다)</span><p>상혁이는 “[Web발신] [OO게임] 아이템 49,800원 결제가 완료되었습니다. 본인이 결제하지 않았다면 취소 신청 ▶ <span class="nw">http://oo-pay.kr/q9c1”</span>이라는 문자를 받았다. 놀라서 링크를 누르자 ‘결제 취소’ 앱을 설치하라는 화면이 나왔고, 설치한 뒤 휴대폰의 연락처와 문자가 외부로 빠져나갔다.</p></div>
+      <div class="sit-row row-cut"><span class="sit-k">(라)</span><p>현준이가 매일 하는 온라인 게임이 대회 결승전 날 갑자기 접속되지 않았다. 게임 회사는 공지에서 “악성 코드에 감염된 수만 대의 기기에서 한꺼번에 접속 요청이 쏟아져 서버가 멈췄습니다.”라고 밝혔다.</p></div>
+    </div>
+  </div>
+  <div class="qs">
+
+    <div class="q no-cut" id="q1-1">
+      <div class="q-head"><span class="q-no">1-1</span><p class="q-text">(가)~(라)는 어떤 사이버 범죄의 유형에 해당하는지 각각 쓰시오. <span class="pt">[4점]</span></p></div>
+      <div class="q-body">
+        <div data-essay data-unit="1-1" aria-label="1-1 사이버 범죄 유형">
+          <label class="part-field part-inline"><span class="part-k">(가)</span><textarea class="blank wongoji" rows="1" data-wg-cols="7" aria-label="1-1 (가)" data-part="(가)" autocomplete="off" spellcheck="false"></textarea></label>
+          <label class="part-field part-inline"><span class="part-k">(나)</span><textarea class="blank wongoji" rows="1" data-wg-cols="7" aria-label="1-1 (나)" data-part="(나)" autocomplete="off" spellcheck="false"></textarea></label>
+          <label class="part-field part-inline"><span class="part-k">(다)</span><textarea class="blank wongoji" rows="1" data-wg-cols="7" aria-label="1-1 (다)" data-part="(다)" autocomplete="off" spellcheck="false"></textarea></label>
+          <label class="part-field part-inline"><span class="part-k">(라)</span><textarea class="blank wongoji" rows="1" data-wg-cols="7" aria-label="1-1 (라)" data-part="(라)" autocomplete="off" spellcheck="false"></textarea></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="q" id="q1-2">
+      <div class="q-head"><span class="q-no">1-2</span><p class="q-text">위와 같은 사이버 범죄를 예방하려면 어떻게 해야 하는지 1가지 쓰시오. <span class="pt">[2점]</span></p></div>
+      <div class="q-body"><div class="essay-one" data-essay data-unit="1-2" aria-label="1-2 답">
+        <textarea class="blank wongoji" rows="3" aria-label="1-2 답" autocomplete="off" spellcheck="false"></textarea>
+      </div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 문항 2 ============ -->
+<section class="card part p2"><header class="bar"><span>QUESTION_2</span><span class="r">1 ITEM</span></header>
+  <div class="part-head"><h2>문항 2. 다음을 읽고 물음에 답하시오.</h2></div>
+  <div class="data">
+    <p class="data-k">〈자료〉</p>
+    <div class="sit">
+      <div class="sit-row row-cut"><span class="sit-k">(가)</span><p>땅콩 알레르기가 있는 신현이는 AI 요리 도우미 앱에 “땅콩 알레르기가 있어요”라고 입력하고 저녁 메뉴를 추천받았다. 그런데 앱은 인기 메뉴만 계산해서 땅콩 소스가 들어간 요리를 추천했고, 이 요리를 먹은 신현이는 온몸에 두드러기가 나 응급실에 갔다.</p></div>
+      <div class="sit-row row-cut"><span class="sit-k">(나)</span><p>구청이 운영하는 AI 복지 상담 챗봇은 한국어 문자로만 대화할 수 있다. 그래서 한국어를 읽지 못하는 외국인 주민과 글을 읽기 어려운 어르신은 복지 혜택을 신청하는 방법을 안내받지 못했다.</p></div>
+    </div>
+  </div>
+  <div class="qs">
+
+    <div class="q no-cut" id="q2">
+      <div class="q-head"><span class="q-no">2</span><p class="q-text">(가), (나)에서 AI가 쓰인 방식은 각각 인공지능 윤리 3대 기본 원칙 중 어떤 원칙에 어긋나는지 쓰시오. <span class="pt">[4점]</span></p></div>
+      <div class="q-body">
+        <div data-essay data-unit="2" aria-label="2번 어긋난 원칙">
+          <label class="part-field part-inline"><span class="part-k">(가)</span><textarea class="blank wongoji" rows="1" data-wg-cols="9" aria-label="2 (가)" data-part="(가)" autocomplete="off" spellcheck="false"></textarea></label>
+          <label class="part-field part-inline"><span class="part-k">(나)</span><textarea class="blank wongoji" rows="1" data-wg-cols="9" aria-label="2 (나)" data-part="(나)" autocomplete="off" spellcheck="false"></textarea></label>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 문항 3 ============ -->
+<section class="card part p3"><header class="bar"><span>QUESTION_3</span><span class="r">1 ITEM</span></header>
+  <div class="part-head"><h2>문항 3. 다음을 읽고 물음에 답하시오.</h2></div>
+  <div class="data">
+    <p class="data-k">〈자료〉</p>
+    <p class="data-p">올해 세무사 시험에서 수석으로 합격한 A씨가 AI를 이용한 부정행위를 했다고 스스로 밝혔다. A씨는 스마트폰, 초소형 카메라, 초소형 화면을 몸에 숨기고 시험장에 들어갔다. 그리고 개조한 계산기를 이용해 시험 문제를 생성형 AI에게 보내고, AI가 알려 준 정답을 몸에 숨긴 화면으로 확인했다. 국세청은 A씨의 시험을 무효로 하고 5년 동안 시험을 볼 수 없게 하는 절차를 시작했다.</p>
+  </div>
+  <div class="qs">
+
+    <div class="q no-cut" id="q3">
+      <div class="q-head"><span class="q-no">3</span><p class="q-text">인공지능의 발전과 관련하여 우리가 앞으로 키워야 할 3가지 능력을 모두 쓰고, 〈자료〉의 A씨와 같은 일이 생기지 않으려면 그중 어떤 능력을 키워야 하는지 이유와 함께 쓰시오. <span class="pt">[6점]</span></p></div>
+      <div class="q-body">
+        <div class="cond cond-c"><p class="cond-k">&lt;조건&gt;</p><ul>
+          <li>인공지능의 발전과 관련하여 우리가 앞으로 키워야 할 3가지 능력을 정확하게 쓸 것</li>
+          <li>A씨에게 필요한 능력은 3가지 능력 중 하나를 골라 쓸 것</li>
+          <li>이유는 〈자료〉에 나온 A씨의 행동을 근거로 들어 쓸 것</li>
+        </ul></div>
+        <div data-essay data-unit="3" aria-label="3번 답">
+          <label class="part-field part-inline part-wide"><span class="part-k">능력 ①</span><textarea class="blank wongoji" rows="1" aria-label="3 능력 ①" data-part="능력 ①" autocomplete="off" spellcheck="false"></textarea></label>
+          <label class="part-field part-inline part-wide"><span class="part-k">능력 ②</span><textarea class="blank wongoji" rows="1" aria-label="3 능력 ②" data-part="능력 ②" autocomplete="off" spellcheck="false"></textarea></label>
+          <label class="part-field part-inline part-wide"><span class="part-k">능력 ③</span><textarea class="blank wongoji" rows="1" aria-label="3 능력 ③" data-part="능력 ③" autocomplete="off" spellcheck="false"></textarea></label>
+          <label class="part-field part-why"><span class="part-k">A씨에게 필요한 능력과 이유</span><textarea class="blank wongoji" rows="4" aria-label="3 필요한 능력과 이유" data-part="필요한 능력과 이유" autocomplete="off" spellcheck="false"></textarea></label>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="save-row no-pdf">
+  <p class="save-guide">문항을 모두 푼 뒤 PDF로 저장하면 선생님께 자동으로 제출돼요. ‘✔ 선생님께 제출됐어요.’가 나올 때까지 창을 닫지 마세요.</p>
+  <button type="button" id="pdfBtn">PDF로 저장하기</button>
+  <p id="saveStatus" class="save-status" role="status" aria-live="polite"></p>
+  <p id="submitStatus" class="save-status" role="status" aria-live="polite"></p>
+</div>
+
+</section></article></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script data-msi-src="shared/vendor/html2canvas.min.js"></script>
+<script data-msi-src="shared/vendor/jspdf.umd.min.js"></script>
+<script data-msi-src="shared/partials/autogrow.js"></script>
+<script data-msi-src="shared/partials/wongoji.js"></script>
+<script>window.MSI_EXAM = { lesson: 'digital-culture/exam-b', key: 'msi-exam:digital-culture/exam-b', fileTitle: '디지털 문화 수행평가 B형' };</script>
+<script data-msi-src="shared/partials/exam.js"></script>
+</body>
+</html>

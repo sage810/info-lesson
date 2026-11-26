@@ -114,7 +114,7 @@
 | `scripts/exam-pdf.mjs` | `npm run exam-pdf -- <폴더> [--send]` USB PDF 의 숨은 답 확인·보내기 |
 | `apps-script/teacher.local.json` | `{"teacherKey":"…"}` — 이 PC 에만(gitignore) |
 | `apps-script-ai-exam/` | 인공지능 수행평가 전용 Apps Script(제출·채점 도우미·보정, 수식 없는 7탭 시트 — 2026-11-10 「생기부 참고」, 2026-11-17 「평균」·자동 채점 더함) · `teacher.local.json`(gitignore) |
-| `apps-script-digital-exam/` | 디지털 문화 수행평가(`digital-culture/exam-a`) 전용 Apps Script — `apps-script-ai-exam/` 복사본(형 목록 `FORMS` 한 줄 · 「생기부 참고」 = 2·3번, 2026-11-17) · `teacher.local.json`(gitignore) |
+| `apps-script-digital-exam/` | 디지털 문화 수행평가(`digital-culture/exam-a`·`exam-b`) 전용 Apps Script — `apps-script-ai-exam/` 복사본(형 목록 `FORMS` 한 줄 · 「생기부 참고」 = 2·3번, 2026-11-17) · `teacher.local.json`(gitignore) |
 | `apps-script-ai-entry/` | 엔트리 수행평가(`ai/exam-entry`) 전용 Apps Script(고르기 자동 채점 + 글자 칸·결과 화면 Claude 자동 채점 → 직접 확정, 도우미에 결과 화면 캡처, 수식 없는 5탭 시트 — 2026-11-17 「평균」 더함) · `teacher.local.json`(gitignore) |
 
 ## 7. 채점 (시트)

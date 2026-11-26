@@ -205,7 +205,13 @@
     restoring = false;
     return anything();
   }
-  function changed() { savedSinceChange = false; store(); }
+  // 저장(제출)한 뒤 답을 고치면 「✔ 저장했어요·제출됐어요」를 그대로 두지 않고 다시 저장하라고 알린다(학생 리허설 2026-11-26)
+  function changed() { if (savedSinceChange && !restoring) staleNote(); savedSinceChange = false; store(); }
+  function staleNote() {
+    var st = document.getElementById('saveStatus'), sb = document.getElementById('submitStatus');
+    if (st) { st.className = 'save-status fail'; st.textContent = '답을 고쳤어요. 고친 답은 아직 ' + (submitOn() ? '제출되지' : '저장되지') + ' 않았어요 — 다 고친 뒤 다시 PDF로 저장해 주세요.'; }
+    if (sb && !sending && !sendFailed) { sb.textContent = ''; sb.className = 'save-status'; }
+  }
   root.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('textarea.blank')) { changed(); if (e.target._cnt) e.target._cnt.textContent = e.target.value.trim().length + '자'; } });
 
   // ── 안내 버튼(왼쪽 카드) → NOTICE 카드를 보이고 그리로 옮겨 가 그 안내만 펼침(평소엔 카드 숨김) ──
@@ -294,7 +300,13 @@
   };
 
   // ── PDF 저장 ──
-  function unitLabel(u) { var k = u.getAttribute('data-unit'); return /^\d+$/.test(k) ? k + '번' : k + (u.classList.contains('pz') && k !== PZ ? ' ' + PZ : ''); }
+  // 「2번」「1-1번」처럼 같은 꼴로 · 여러 칸 논술을 일부만 썼으면 「(일부)」를 붙인다(학생 리허설 2026-11-26)
+  function unitLabel(u) {
+    var k = u.getAttribute('data-unit');
+    var s = /^\d+(-\d+)*$/.test(k) ? k + '번' : k + (u.classList.contains('pz') && k !== PZ ? ' ' + PZ : '');
+    if (unitKind(u) === 'essay' && $$('textarea.blank', u).some(function (t) { return !!t.value.trim(); })) s += '(일부)';
+    return s;
+  }
   document.getElementById('pdfBtn').addEventListener('click', function () {
     var name = info('이름');
     if (!name) { window.alert('이름을 적어 주세요.'); $('textarea[aria-label="이름"]').focus(); return; }
