@@ -67,13 +67,13 @@ Claude 가 하는 일:
 
 # 디지털 문화 수행평가 A형·B형 (`digital-culture/exam-a`·`exam-b`, 2026-11-26 정리)
 
-16점(1-1 4 · 1-2 2 · 2 4 · 3 6) · 전용 Apps Script `apps-script-digital-exam/` · 시트 「디지털 문화 수행평가 채점」(탭 9개 — 결시·명단은 시트에 둔 수식).
+16점(1-1 4 · 1-2 2 · 2 2 · 3 8 — 2026-11-26 밤 배점 바꿈) · 전용 Apps Script `apps-script-digital-exam/` · 시트 「디지털 문화 수행평가 채점」(탭 9개 — 결시·명단은 시트에 둔 수식).
 
 ## 1. 시험 전 (끝남 — 2026-11-26 2차 검수 뒤)
 
-- [x] Apps Script 새 버전 배포(주소 그대로) — 연결 확인 `?action=ping` 의 `version` 이 `2026-11-26-digital-step2`
+- [x] Apps Script 새 버전 배포(주소 그대로) — 연결 확인 `?action=ping` 의 `version` 이 `2026-11-26-digital-pts`
 - [x] 채점 기준 보내기 `npm run exam-key -- digital-culture/exam-a --send` · `exam-b --send` — 「설정」 탭 F열이 「정답:」(1-2·3번은 기준 글)으로 시작
-- [ ] 채점 도우미 북마크 `웹 앱 주소?action=teacher&key=<선생님 열쇠>` → 한 번 열어 기준·버튼 확인(2번은 0·2·4점 버튼만)
+- [ ] 채점 도우미 북마크 `웹 앱 주소?action=teacher&key=<선생님 열쇠>` → 한 번 열어 기준·버튼 확인(2번 0~2점 · 3번 0~8점 버튼)
 - [x] 자동 채점(Claude) 켜기(선생님 결정 2026-11-26) — 스크립트 속성 `CLAUDE_API_KEY` · 트리거 「자동채점」 · 도우미 「✔ 자동 채점 0명」 확인.
   다시 확인: Claude 에 "자동 채점 켜졌는지 봐줘" → `웹 앱 주소?action=diag&key=<선생님 열쇠>`(속성 이름·글자 수·트리거만 보임, 키 값은 안 보임)
 - [ ] 선생님: 정답지 PDF·`rubric.md` 마지막 확인
