@@ -19,6 +19,7 @@
     "template-preview": "node scripts/template-preview.mjs",
     "exam-key": "node scripts/exam-key.mjs",
     "exam-pdf": "node scripts/exam-pdf.mjs",
+    "helper-preview": "node scripts/helper-preview.mjs",
     "ppt": "node scripts/ppt/index.mjs",
     "motion": "node scripts/motion/render.mjs"
   },

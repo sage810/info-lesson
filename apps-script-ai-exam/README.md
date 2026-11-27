@@ -21,6 +21,10 @@
 
 「생기부 참고」 다시 채우기: `<웹 앱 URL>?action=record&key=<TEACHER_KEY>` 를 열거나, 편집기에서 함수 **`생기부참고만들기`** ▶ 실행. 메모 칸 말고는 손으로 고치면 다시 쓸 때 지워진다.
 
+## 채점 도우미 화면 (2026-11-27 — 문항별 채점)
+
+디지털 문화 도우미와 같은 틀(위 알약 막대 · 왼쪽 메뉴 문항별 채점/학생별 보기/자동 채점/점수 보정 · 문항 탭 표). 규칙 `docs/rules/grading-helper.md` · 확인 `npm run helper-preview -- apps-script-ai-exam`.
+
 ## 처음 올리기 (한 번)
 
 1. https://script.google.com → **새 프로젝트** → 이름 「인공지능 수행평가 API」.
