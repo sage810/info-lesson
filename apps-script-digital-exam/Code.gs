@@ -47,7 +47,7 @@ const MAX_PDF_BYTES = 20 * 1024 * 1024;
 const LOCK_WAIT_SUBMIT = 60000;   // 제출 — 한 명 저장에 몇 초 걸려 수업 끝에 몰리면 오래 기다려야 한다
 const LOCK_WAIT = 20000;          // 선생님 쪽(점수·보정 등)
 const BUSY = '사람이 몰려 저장하지 못했어요. 잠시 뒤 다시 해 주세요.';
-const VERSION = '2026-11-26-digital-pts';   // 새 버전 배포를 주소로 확인하는 값(연결 확인 응답에 보임)
+const VERSION = '2026-11-27-digital-ui';   // 새 버전 배포를 주소로 확인하는 값(연결 확인 응답에 보임)
 // 점수 단위 — 칸 이름: 단위(예 { '2': 2 } 면 0·2·4만). 적지 않은 칸은 1점 단위. 점수는 늘 정수
 // (2026-11-26 밤 배점 바꿈: 2번 4 → 2점·칸마다 1 이라 2번 2점 단위는 없앰 — 지금은 모든 칸 1점 단위)
 const SCORE_STEP = {};
@@ -533,38 +533,175 @@ function teacherAdjust(key, n, x, y) {
   return a;
 }
 
-const TEACHER_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
-body{margin:0;padding:16px;font:15px/1.6 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#4A3B32;background:#FAF2E1}
-h1{margin:0 0 12px;font-size:20px} .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-select,button,input{font:inherit;padding:6px 12px;border:2px solid #4A3B32;border-radius:8px;background:#fff;color:#4A3B32}
-button{cursor:pointer} button.main{background:#FBE3E8;font-weight:700} button:disabled{opacity:.5;cursor:wait}
-input{width:70px} .adj{padding:8px 12px;border:2px dashed #C9ADA1;border-radius:10px;background:#FFF9E6}
-#msg{margin:0 0 12px;padding:10px 12px;border:2px solid #4A3B32;border-radius:10px;background:#fff} #msg:empty{display:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
-.card{padding:10px 12px;border:2px solid #4A3B32;border-radius:12px;background:#fff}
-.card h3{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;gap:8px} .card h3 small{font-weight:400}
-.flag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#fff4c2;font-size:12px}
-.g{margin-top:10px} .g b{display:block;font-size:14px}
-.essay{margin-top:4px;padding:8px 10px;border:1px solid #E3D5BD;border-radius:6px;background:#FFFCF6;white-space:pre-wrap;word-break:break-word;font-size:14px;max-height:320px;overflow:auto}
-.essay.empty{color:#857062;border-style:dashed}
-.rub{margin-top:4px;font-size:13px} .rub summary{cursor:pointer;color:#6B5B51} .rub div{margin-top:4px;padding:6px 8px;border-radius:6px;background:#FFF9E6;white-space:pre-wrap}
-.sc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px} .sc button{min-width:44px;padding:4px 10px} .sc button.on{background:#4A3B32;color:#fff}
-.sc button.auto{background:#4A3B32;color:#fff;opacity:.35} .ai{margin-top:4px;padding:4px 8px;border-radius:6px;background:#F3EFEA;color:#6B5B51;font-size:13px} .flag.wait{background:#E8E3F4}
-.sum{margin-top:10px;padding-top:8px;border-top:1px dashed #C9ADA1;font-weight:700} a{color:#B04A6C}
-#save{position:sticky;top:0;z-index:2;margin:0 0 12px;padding:8px 12px;border:2px solid #4A3B32;border-radius:10px;background:#FFF9E6;font-weight:700} #save:empty{display:none} #save.bad{background:#FBE3E8}
-.st{margin-left:6px;font-size:13px;font-weight:400;color:#857062} .st.bad{color:#B0283C;font-weight:700}
+// 채점 도우미 화면(2026-11-27 선생님 고름 — 시안 C 「문항별 채점」: 위 떠 있는 알약 막대 + 왼쪽 메뉴 + 문항 탭 표, 색은 크림·갈색·장미 그대로)
+// 주의: 이 글은 JS 템플릿 문자열 안이라 백틱·달러+중괄호·역슬래시를 쓰지 않는다.
+const TEACHER_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{--bg:#FAF2E1;--card:#fff;--ink:#4A3B32;--soft:#6B5B51;--faint:#7A6557;--line:#E3D5BD;--line2:#EFE5D3;--ctl:#9A8472;--rose:#B04A6C;--rose-d:#8E3354;--rose-t:#FBE3E8;--sand:#F4EAD6;--paper:#FFFCF6;--butter:#FFF9E6;--ok:#22603D;--ok-t:#E4F2E9;--warn:#6A4F00;--warn-t:#FFF1BF;--bad:#A3263A;--bad-t:#FCE4E6;--lil:#4E3F80;--lil-t:#EEE9F7;--shadow:0 6px 20px rgba(74,59,50,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+a{color:var(--rose-d)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.top{position:relative;height:92px}
+.strip{height:54px;background:var(--ink)}
+.bar{position:absolute;top:24px;left:16px;right:16px;height:56px;padding:0 8px 0 10px;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:999px;box-shadow:var(--shadow)}
+.badge{width:36px;height:36px;border-radius:12px;background:var(--rose);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bar h1{margin:0;font-size:18px;font-weight:800;flex-grow:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:2px 12px;border-radius:999px;font-size:14px;font-weight:700}
+.pill:empty{display:none}
+.pill.ok{background:var(--ok-t);color:var(--ok)} .pill.wait{background:var(--warn-t);color:var(--warn)} .pill.bad{background:var(--bad-t);color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.main{background:var(--rose);border-color:var(--rose);color:#fff}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:wait}
+.wrap{display:flex;flex-wrap:wrap;gap:28px;padding:28px 24px 64px;align-items:flex-start}
+.nav{flex:0 0 200px;padding:12px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--faint);font-size:15px;font-weight:500;cursor:pointer;text-align:left}
+.nav button.on{background:var(--rose-t);color:var(--rose-d);font-weight:700}
+main{flex:999 1 560px;min-width:0;max-width:1120px;display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border-radius:20px;padding:20px 24px;border:1px solid var(--line2);box-shadow:0 1px 2px rgba(74,59,50,.06)}
+.card h2{margin:0;font-size:18px;font-weight:800}
+.desc{margin:4px 0 0;font-size:15px;color:var(--faint)}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.lbl{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--soft)}
+.seg{display:inline-flex;padding:4px;gap:4px;border-radius:14px;background:var(--sand)}
+.seg button{min-height:36px;min-width:60px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--soft);font-size:15px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(74,59,50,.18)}
+select,input[type=number]{min-height:44px;padding:0 12px;border:1.5px solid var(--ctl);border-radius:12px;background:var(--card)}
+select{min-width:110px} input[type=number]{width:96px}
+select:focus,input:focus{border-color:var(--rose)}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tabs button{display:flex;flex-direction:column;align-items:flex-start;min-width:124px;padding:10px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;text-align:left}
+.tabs button.on{border:2px solid var(--ink);background:var(--rose-t)}
+.tabs b{font-size:17px;font-weight:800} .tabs b small{font-size:13px;font-weight:500;color:var(--faint);margin-left:4px} .tabs span{font-size:13px;color:var(--soft)}
+.note{margin:0;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line2);font-size:15px}
+.note:empty{display:none}
+.rub{background:var(--butter);border:1.5px dashed #D9C38E;box-shadow:none}
+.rub h2{font-size:16px} .rub h2 small{font-size:14px;font-weight:500;color:var(--soft)}
+.rub p{margin:6px 0 0;white-space:pre-wrap}
+.tbl{padding:0;overflow:hidden}
+.tbl-head{display:flex;align-items:center;gap:10px;padding:18px 24px}
+.tbl-head h2{flex-grow:1}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{font-size:13px;font-weight:700;color:var(--soft);text-align:left;padding:10px 12px;border-bottom:1.5px solid var(--line);background:var(--paper)}
+th:first-child,td:first-child{padding-left:24px} th:last-child,td:last-child{padding-right:24px}
+td{padding:14px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+td.who b{display:block;font-size:15px} td.who span.nm{display:block;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700}
+.chip.flag{background:var(--warn-t);color:var(--warn)} .chip.wait{background:var(--lil-t);color:var(--lil)} .chip.fail{background:var(--bad-t);color:var(--bad)} .chip.ai{background:var(--rose-t);color:var(--rose-d)}
+.essay{white-space:pre-wrap;word-break:break-word;line-height:1.75}
+.essay.empty{color:var(--faint)}
+.ai{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--rose-t);color:#6E2A43;font-size:14px}
+.sc{display:flex;flex-wrap:wrap;gap:6px}
+.sc button{min-height:44px;min-width:44px;padding:0 8px;border:1.5px solid var(--ctl);border-radius:12px;background:var(--card);font-size:15px;font-weight:700;cursor:pointer}
+.sc button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.sc button.auto{background:var(--rose-t);border:2px dashed var(--rose);color:var(--rose-d)}
+.st{font-size:13px;color:var(--ok)} .st.wait{color:var(--warn)} .st.bad{color:var(--bad);font-weight:700}
+.tbl-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px}
+.tbl-foot span{font-size:14px;color:var(--faint)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px;margin-top:16px}
+.scard{border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.scard header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scard h3{margin:0;font-size:17px;font-weight:800;flex-grow:1}
+.tot{font-size:15px;font-weight:800;padding:4px 12px;border-radius:999px;background:var(--sand)}
+.u{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px dashed var(--line)}
+.u-h{display:flex;align-items:center;gap:8px}
+.u-h b{font-size:15px} .u-h small{font-size:13px;color:var(--faint);flex-grow:1}
+.u .essay{padding:12px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line2);font-size:15px;max-height:360px;overflow:auto}
+details.rb summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--rose-d)}
+details.rb div{margin-top:6px;padding:8px 12px;border-radius:10px;background:var(--butter);white-space:pre-wrap;font-size:14px}
+.fields{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-top:16px}
+.fields label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:var(--soft)}
+.facts{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px}
+@media (hover:hover){
+.btn:not(:disabled):hover{background:var(--sand)} .btn.main:not(:disabled):hover{background:var(--rose-d);border-color:var(--rose-d)}
+.nav button:not(.on):hover{color:var(--ink);background:var(--paper)}
+.sc button:not(.on):hover{border-color:var(--ink)}
+.tabs button:not(.on):hover{border-color:var(--ctl)}
+}
+@media (max-width:900px){
+.nav{flex:1 1 100%;flex-direction:row;overflow-x:auto;border-radius:16px;padding:8px}
+.nav button{width:auto;white-space:nowrap}
+.wrap{padding:24px 16px 48px;gap:16px}
+.grid{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+.bar h1{font-size:15px} .bar .lbl-t{display:none}
+.card{padding:16px}
+.tbl-head,.tbl-foot{padding-left:16px;padding-right:16px} .tbl-head{flex-wrap:wrap}
+table{min-width:0} thead{display:none}
+table,tbody,tr,td{display:block}
+tr{padding:14px 16px;border-bottom:1px solid var(--line2)}
+td,th:first-child,td:first-child,td:last-child{padding:0;border:0}
+td+td{margin-top:10px}
+td.who{display:flex;flex-wrap:wrap;align-items:center;gap:6px} td.who b,td.who span.nm{display:inline} td.who .chips{margin-top:0}
+.grid{grid-template-columns:1fr}
+}
 </style></head><body>
-<h1>디지털 문화 수행평가 채점 도우미</h1>
-<div class="bar"><label>형 <select id="form"><option value="A">A형</option><option value="B">B형</option></select></label>
-<label>반 <select id="cls"></select></label> <button class="main" id="loadBtn">불러오기</button> <button id="autoBtn">🤖 지금 자동 채점</button> <a id="sheet" target="_blank">시트 열기</a></div>
-<div class="bar adj">기본 점수 보정 —
+<header class="top"><div class="strip"></div><div class="bar">
+<span class="badge" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/></svg></span>
+<h1>디지털 문화 수행평가 채점</h1>
+<span id="save" class="pill" role="status"></span>
+<a id="sheet" class="btn sm" target="_blank" rel="noopener" aria-label="구글 시트에서 열기(새 탭)"><span class="lbl-t">구글 시트에서 열기</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
+</div></header>
+<div class="wrap">
+<nav class="nav" aria-label="채점 메뉴">
+<button type="button" data-view="unit" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10"/></svg>문항별 채점</button>
+<button type="button" data-view="student"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/></svg>학생별 보기</button>
+<button type="button" data-view="auto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>자동 채점</button>
+<button type="button" data-view="adjust"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>점수 보정</button>
+</nav>
+<main>
+<section class="card" id="pick">
+<div class="row">
+<div class="seg" id="forms" role="group" aria-label="형"></div>
+<label class="lbl">반 <select id="cls"></select></label>
+<button type="button" class="btn main" id="loadBtn">불러오기</button>
+</div>
+<div class="tabs" id="tabs" role="tablist" aria-label="문항"></div>
+</section>
+<p id="msg" class="note" role="status"></p>
+<div id="vUnit">
+<section class="card rub" id="rub" hidden><h2 id="rubH"></h2><p id="rubT"></p></section>
+<section class="card tbl" id="tbl" hidden>
+<div class="tbl-head"><h2 id="tblH"></h2><span class="chip ai">점선 = 자동 점수(눌러 확정)</span></div>
+<div class="scroll"><table><thead><tr><th style="width:150px">번호 · 이름</th><th>학생 답</th><th style="width:300px">점수</th><th style="width:96px">저장</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="tbl-foot"><span id="footT"></span><button type="button" class="btn main" id="nextBtn"></button></div>
+</section>
+</div>
+<section class="card" id="vStudent" hidden>
+<h2 id="stuH">학생별 보기</h2>
+<p class="desc">학생 한 명의 모든 칸과 총점을 한눈에 봐요. 여기서 누른 점수도 바로 저장돼요.</p>
+<div class="grid" id="grid"></div>
+</section>
+<section class="card" id="vAuto" hidden>
+<h2>자동 채점</h2>
+<p class="desc">학생이 PDF 로 내면 1분 안에 Claude 가 모든 칸을 채점해 점선 점수로 넣어요. 선생님이 그 점수(또는 다른 점수)를 눌러야 확정돼요.</p>
+<ul class="facts" id="autoInfo"></ul>
+<div class="fields"><button type="button" class="btn main" id="autoBtn">지금 자동 채점</button><span class="desc" style="margin:0 0 10px">기다리는 학생을 바로 채점해요. 학생 수에 따라 몇 분 걸려요.</span></div>
+</section>
+<section class="card" id="vAdj" hidden>
+<h2>점수 보정</h2>
+<p class="desc">보정 총점 = 총점 + n. x 이하는 x, y 이상은 y 로 맞춰요(x·y 를 비우면 제한 없음). A형·B형 모두에 적용돼요.</p>
+<div class="fields">
 <label>더할 점수 n <input id="an" type="number" step="1"></label>
 <label>최저 x <input id="ax" type="number" step="1"></label>
 <label>최고 y <input id="ay" type="number" step="1"></label>
-<button id="adjBtn">적용</button> <small>보정 총점 = 총점 + n, x 이하는 x · y 이상은 y (x·y 를 비우면 제한 없음)</small></div>
-<p id="save" role="status"></p><p id="msg"></p><div class="grid" id="grid"></div>
+<button type="button" class="btn main" id="adjBtn">적용</button>
+</div>
+</section>
+</main>
+</div>
 <script>
 var KEY = __KEY__, $ = function (id) { return document.getElementById(id); };
+var FORM = 'A', VIEW = 'unit', UI = 0, D = null, BY = {}, marks = {}, cells = {};
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function run(fn, args, ok) {
   var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { say('⚠ ' + (e && e.message || e)); busy(false); });
   r[fn].apply(r, [KEY].concat(args));
@@ -580,29 +717,57 @@ function runRetry(fn, args, ok, n) {
   r[fn].apply(r, [KEY].concat(args));
 }
 function say(t) { $('msg').textContent = t; }
-function busy(b) { ['loadBtn', 'adjBtn', 'autoBtn'].forEach(function (id) { $(id).disabled = b; }); }
+function busy(b) {
+  ['loadBtn', 'adjBtn', 'autoBtn'].forEach(function (id) { $(id).disabled = b; });
+  Array.prototype.forEach.call($('forms').children, function (x) { x.disabled = b; });
+}
 function setAdj(a) { $('an').value = a.n; $('ax').value = a.x; $('ay').value = a.y; }
 function opt(sel, list, cur) { sel.innerHTML = ''; list.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v === '?' ? '반 없음' : v + '반'; if (v === cur) o.selected = true; sel.appendChild(o); }); }
-run('teacherInit', [], function (d) { setAdj(d.adjust); $('sheet').href = d.url; load(''); });
-$('form').onchange = function () { load(''); };
+function formSeg(list) {
+  var g = $('forms'); g.innerHTML = '';
+  list.forEach(function (f) {
+    var b = el('button', f === FORM ? 'on' : '', f + '형'); b.type = 'button'; b.setAttribute('aria-pressed', f === FORM ? 'true' : 'false');
+    b.onclick = function () { if (FORM === f) return; FORM = f; formSeg(list); UI = 0; load(''); };
+    g.appendChild(b);
+  });
+}
+function setView(v) {
+  VIEW = v;
+  Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (b) { var on = b.getAttribute('data-view') === v; b.className = on ? 'on' : ''; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('pick').hidden = !(v === 'unit' || v === 'student'); $('tabs').hidden = v !== 'unit';
+  $('vUnit').hidden = v !== 'unit'; $('vStudent').hidden = v !== 'student'; $('vAuto').hidden = v !== 'auto'; $('vAdj').hidden = v !== 'adjust';
+  render();
+}
+Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { setView(b.getAttribute('data-view')); }; });
+run('teacherInit', [], function (d) { setAdj(d.adjust); $('sheet').href = d.url; formSeg(d.forms && d.forms.length ? d.forms : ['A', 'B']); load(''); });
 $('loadBtn').onclick = function () { load($('cls').value); };
 // ---- 점수 저장 줄(2026-11-18): 누른 점수를 한 줄로 세워 한 번에 하나씩(묶어서) 보낸다.
 // 같은 칸은 마지막 값만 · 실패(사람 몰림·연결)하면 저장될 때까지 다시 보냄 · 적용·불러오기·자동 채점은 다 저장한 뒤에.
 var Q = {}, sending = null, timer = null, tries = 0, waiters = [], sums = {}, fails = {};
 function pendingCount() { return Object.keys(Q).length + (sending ? Object.keys(sending).length : 0); }
 function idle() { return !pendingCount() && !timer; }
-function saveSay(t, bad) { $('save').textContent = t; $('save').className = bad ? 'bad' : ''; }
+var savedOnce = false;
+function saveSay(t, cls) { $('save').textContent = t; $('save').className = 'pill ' + (cls || ''); }
 function saveStatus(extra) {
   var n = pendingCount(), f = Object.keys(fails).length;
-  if (extra) saveSay(extra, true);
-  else if (n) saveSay('💾 점수 ' + n + '칸 저장 중… 창을 닫지 마세요.');
-  else if (f) saveSay('⚠ 저장하지 못한 칸 ' + f + '개 — 카드의 빨간 표시를 보고 다시 눌러 주세요.', true);
-  else saveSay('');
+  if (extra) saveSay(extra, 'bad');
+  else if (n) saveSay('저장 중 ' + n + '칸 — 창을 닫지 마세요', 'wait');
+  else if (f) saveSay('⚠ 저장 못 한 칸 ' + f + '개 — 빨간 표시를 보고 다시 눌러 주세요', 'bad');
+  else saveSay(savedOnce ? '✔ 모두 저장됨' : '', 'ok');
 }
-function queueScore(form, skey, unit, score, mark) {
+/** 칸 저장 표시: wait 저장 중 · ok 저장됨 · bad 저장 못 함 — 화면을 다시 그려도 남게 cells 에 둔다 */
+function mark(fk, state, why) {
+  cells[fk] = { state: state, why: why || '' };
+  if (state === 'bad') {   // 저장 안 된 점수를 눌린 것처럼 두지 않음(다시 누르면 지우기가 되지 않게)
+    var p = fk.split('#'), s = D && D.form === p[0] ? BY[p[1]] : null;
+    if (s) delete s.scores[p.slice(2).join('#')];
+  }
+  if (marks[fk]) marks[fk](state, why);
+}
+function queueScore(form, skey, unit, score) {
   var k = form + '#' + skey + '#' + unit;
-  Q[k] = { form: form, skey: skey, unit: unit, score: score, mark: mark };
-  delete fails[k]; mark('wait');
+  Q[k] = { form: form, skey: skey, unit: unit, score: score };
+  delete fails[k]; mark(k, 'wait');
   saveStatus(); kick(0);
 }
 function kick(ms) { if (sending || timer) return; timer = setTimeout(function () { timer = null; send(); }, ms); }
@@ -615,13 +780,16 @@ function send() {
   var items = ks.map(function (k) { var x = sending[k]; return { skey: x.skey, unit: x.unit, score: x.score }; });
   saveStatus();
   google.script.run.withSuccessHandler(function (r) {
-    var sent = sending; sending = null; tries = 0;
+    var sent = sending; sending = null; tries = 0; savedOnce = true;
     var errs = {}; (r.errors || []).forEach(function (e) { errs[form + '#' + e.skey + '#' + e.unit] = e.error; });
     Object.keys(sent).forEach(function (k) {
       if (Q[k]) return;   // 그 사이 같은 칸을 또 눌렀다 — 다음 묶음이 저장
-      if (errs[k]) { fails[k] = errs[k]; sent[k].mark('bad', errs[k]); } else sent[k].mark('ok');
+      if (errs[k]) { fails[k] = errs[k]; mark(k, 'bad', errs[k]); } else mark(k, 'ok');
     });
-    Object.keys(r.rows || {}).forEach(function (sk) { var f = sums[form + '#' + sk]; if (f) f(r.rows[sk].total, r.rows[sk].adjusted); });
+    Object.keys(r.rows || {}).forEach(function (sk) {
+      if (D && D.form === form && BY[sk]) { BY[sk].total = r.rows[sk].total; BY[sk].adjusted = r.rows[sk].adjusted; }
+      var f = sums[form + '#' + sk]; if (f) f(r.rows[sk].total, r.rows[sk].adjusted);
+    });
     send();
   }).withFailureHandler(function (e) {
     var sent = sending, m = String(e && e.message || e); sending = null; tries++;
@@ -629,13 +797,13 @@ function send() {
     var passing = /사람이 몰려|network|네트워크|연결|time ?out|시간|too many|simultaneous|server error|서버|try again|다시 시도/i.test(m);
     if (tries >= (passing ? 10 : 2)) {
       tries = 0;
-      Object.keys(sent).forEach(function (k) { if (Q[k]) return; fails[k] = m.slice(0, 120); sent[k].mark('bad', fails[k]); });
+      Object.keys(sent).forEach(function (k) { if (Q[k]) return; fails[k] = m.slice(0, 120); mark(k, 'bad', fails[k]); });
       send();   // 그 사이 새로 누른 칸이 있으면 보내고, 없으면 기다리던 적용·불러오기를 이어서
       return;
     }
     Object.keys(sent).forEach(function (k) { if (!Q[k]) Q[k] = sent[k]; });   // 다시 보낼 줄에 되돌림(더 새로 누른 값이 있으면 그 값)
     var wait = Math.min(15000, 2000 * tries);
-    saveStatus('⚠ 점수 ' + pendingCount() + '칸을 아직 저장하지 못했어요 — ' + m.slice(0, 120) + ' · ' + Math.round(wait / 1000) + '초 뒤 저절로 다시 보내요. 창을 닫지 마세요.');
+    saveStatus('⚠ 점수 ' + pendingCount() + '칸 아직 저장 못 함 — ' + m.slice(0, 80) + ' · ' + Math.round(wait / 1000) + '초 뒤 다시 보내요');
     kick(wait);
   }).teacherScores(KEY, form, items);
 }
@@ -645,7 +813,7 @@ window.addEventListener('beforeunload', function (e) { if (!idle()) { e.preventD
 $('autoBtn').onclick = function () {
   busy(true);
   afterSaved(function () {
-    say('🤖 자동 채점 중… 학생 수에 따라 몇 분 걸려요. 창을 닫아도 1분마다 이어서 채점해요.');
+    say('자동 채점 중… 학생 수에 따라 몇 분 걸려요. 창을 닫아도 1분마다 이어서 채점해요.');
     run('teacherAutoGrade', [], function (r) {
       busy(false);
       var m = r.error ? '⚠ ' + r.error + ' ' : '✔ 자동 채점 ' + r.done + '명' + (r.left ? ' · 남은 ' + r.left + '명은 1분마다 이어서 채점' : '') + (r.fails ? ' · 실패 ' + r.fails + '명 — 이유: ' + String(r.lastError || '').slice(0, 200) : '') + '. ';
@@ -660,67 +828,168 @@ $('adjBtn').onclick = function () {
     runRetry('teacherAdjust', [$('an').value, $('ax').value, $('ay').value], function (a) { setAdj(a); busy(false); load($('cls').value, '✔ 보정 값을 적용했어요. '); });
   });
 };
-/** 카드 다시 그리기 — 언제나 누른 점수를 다 저장한 뒤에(적용·자동 채점이 도는 동안 누른 점수도 포함) */
+/** 다시 불러오기 — 언제나 누른 점수를 다 저장한 뒤에(적용·자동 채점이 도는 동안 누른 점수도 포함) */
 function load(cls, pre) { busy(true); afterSaved(function () { loadNow(cls, pre); }); }
 function loadNow(cls, pre) {
-  busy(true); $('grid').innerHTML = ''; sums = {};
-  run('teacherData', [$('form').value, cls], function (d) {
-    busy(false); opt($('cls'), d.classes, d.cls); $('sheet').href = d.url;
-    if (!d.units.length) { say((pre || '') + d.form + '형 칸·배점이 아직 없어요. 이 PC 에서 npm run exam-key -- digital-culture/exam-' + d.form.toLowerCase() + ' --send 를 먼저 해 주세요.'); return; }
-    if (!d.students.length) { say((pre || '') + d.form + '형 ' + (d.cls ? d.cls + '반에 ' : '') + '제출한 학생이 없어요.'); return; }
-    var na = 0, nw = 0; d.students.forEach(function (s) { na += Object.keys(s.auto || {}).length; if (s.autoState === 'pending') nw++; });
-    say((pre || '') + d.form + '형 ' + d.cls + '반 ' + d.students.length + '명 · 점수를 누르면 바로 시트에 저장돼요(누른 점수를 한 번 더 누르면 지워져요).' +
-      (!d.autoUnits ? '' : !d.autoReady ? ' · 자동 채점 꺼짐(스크립트 속성 CLAUDE_API_KEY 없음).' : (na ? ' · 흐린 점수 ' + na + '칸은 자동 채점 — 맞으면 그 점수를, 아니면 다른 점수를 눌러 확정해요.' : '') + (nw ? ' · 자동 채점 기다리는 학생 ' + nw + '명.' : '')));
-    d.students.forEach(function (s) { $('grid').appendChild(card(d, s)); });
+  busy(true);
+  run('teacherData', [FORM, cls], function (d) {
+    busy(false); D = d; BY = {}; cells = {};
+    d.students.forEach(function (s) { s.scores = s.scores || {}; s.auto = s.auto || {}; s.texts = s.texts || {}; BY[s.key] = s; });
+    Object.keys(fails).forEach(function (k) { cells[k] = { state: 'bad', why: fails[k] }; });
+    opt($('cls'), d.classes, d.cls); $('sheet').href = d.url;
+    if (UI >= d.units.length) UI = 0;
+    if (!d.units.length) say((pre || '') + d.form + '형 칸·배점이 아직 없어요. 이 PC 에서 npm run exam-key -- digital-culture/exam-' + d.form.toLowerCase() + ' --send 를 먼저 해 주세요.');
+    else if (!d.students.length) say((pre || '') + d.form + '형 ' + (d.cls ? d.cls + '반에 ' : '') + '제출한 학생이 없어요.');
+    else {
+      var na = 0; d.students.forEach(function (s) { na += Object.keys(s.auto).length; });
+      say((pre || '') + d.form + '형 ' + d.cls + '반 ' + d.students.length + '명 · 점수를 누르면 바로 시트에 저장돼요(누른 점수를 한 번 더 누르면 지워져요)' +
+        (d.autoUnits && !d.autoReady ? ' · 자동 채점 꺼짐(스크립트 속성 CLAUDE_API_KEY 없음).' : na ? ' · 점선 점수 ' + na + '칸은 자동 채점 — 맞으면 그 점수를, 아니면 다른 점수를 눌러 확정해요.' : ''));
+    }
+    render();
   });
 }
-function card(d, s) {
-  var c = document.createElement('div'); c.className = 'card';
-  var h = document.createElement('h3'); var nm = document.createElement('span'); nm.textContent = (s.cls || '?') + '반 ' + (s.no || '?') + '번 ' + s.name;
-  if (s.flag) { var fl = document.createElement('span'); fl.className = 'flag'; fl.textContent = s.flag; nm.appendChild(fl); }
-  if (d.autoReady && d.autoUnits && s.autoState) { var fw = document.createElement('span'); fw.className = 'flag wait'; fw.textContent = (s.autoState === 'failed' ? '자동 채점 실패' : '🤖 자동 채점 대기') + (s.autoMsg ? ' — ' + (s.autoState === 'failed' ? '' : '지난번 실패: ') + s.autoMsg.slice(0, 120) : ''); if (s.autoMsg) fw.title = s.autoMsg; nm.appendChild(fw); }
-  h.appendChild(nm);
-  if (s.pdf) { var a = document.createElement('a'); a.href = s.pdf; a.target = '_blank'; a.textContent = 'PDF'; var sm = document.createElement('small'); sm.appendChild(a); h.appendChild(sm); }
-  c.appendChild(h);
-  var sum = document.createElement('div'); sum.className = 'sum';
-  function showSum(t, adj) { sum.textContent = '총점 ' + (t === '' ? 0 : t) + '점 · 보정 총점 ' + (adj === '' ? '-' : adj) + '점'; }
-  sums[d.form + '#' + s.key] = showSum;
-  d.units.forEach(function (u) {
-    var g = document.createElement('div'); g.className = 'g';
-    var b = document.createElement('b'); b.textContent = u.unit + ' (' + u.points + '점)'; g.appendChild(b);
-    var st = document.createElement('span'); st.className = 'st'; b.appendChild(st);
-    function mark(state, why) {   // 칸 옆 저장 표시: wait 저장 중 · ok 저장됨 · bad 저장 못 함
-      st.className = 'st' + (state === 'bad' ? ' bad' : '');
-      st.textContent = state === 'wait' ? '저장 중…' : state === 'ok' ? '✔ 저장됨' : '⚠ 저장 못 함 — ' + (why || '');
-      if (state === 'bad' && sc) Array.prototype.forEach.call(sc.children, function (x) { if (x.className === 'on') x.className = ''; });   // 저장 안 된 점수를 눌린 것처럼 두지 않음(다시 누르면 지우기가 되지 않게)
-    }
-    var fk = d.form + '#' + s.key + '#' + u.unit;
-    if (fails[fk]) mark('bad', fails[fk]);
-    if (u.rubric) { var rb = document.createElement('details'); rb.className = 'rub'; var su = document.createElement('summary'); su.textContent = '채점 기준';
-      var rd = document.createElement('div'); rd.textContent = u.rubric; rb.appendChild(su); rb.appendChild(rd); g.appendChild(rb); }
-    var tx = document.createElement('div'), t = (s.texts || {})[u.unit] || '';
-    tx.className = 'essay' + (t ? '' : ' empty'); tx.textContent = t || '(안 씀)'; g.appendChild(tx);
-    var au = (s.auto || {})[u.unit], ai = null;
-    if (au) { ai = document.createElement('div'); ai.className = 'ai'; ai.textContent = '🤖 자동 채점 ' + au.s + '점 — ' + (au.why || '') + ' (점수를 눌러 확정)'; g.appendChild(ai); }
-    var sc = document.createElement('div'), lastBt = null, lastAt = 0; sc.className = 'sc';
-    for (var p = 0; p <= u.points; p += (u.step || 1)) (function (p) {
-      var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = p + '점';
-      if (String(s.scores[u.unit]) === String(p)) bt.className = au ? 'auto' : 'on';   // 자동 점수는 흐리게 — 누르면 확정
-      bt.onclick = function () {
-        var now = Date.now();
-        if (bt === lastBt && now - lastAt < 400) return;   // 두 번 눌림(더블클릭)은 한 번으로 — 두 번째가 「지우기」가 되지 않게
-        lastBt = bt; lastAt = now;
-        var clear = bt.className === 'on';
-        Array.prototype.forEach.call(sc.children, function (x) { x.className = ''; }); if (!clear) bt.className = 'on';
-        if (ai) { ai.parentNode.removeChild(ai); ai = null; } au = null;
-        queueScore(d.form, s.key, u.unit, clear ? '' : p, mark);
-      };
-      sc.appendChild(bt);
-    })(p);
-    g.appendChild(sc); c.appendChild(g);
+function render() {
+  marks = {}; sums = {};
+  renderTabs(); renderUnit(); renderStudents(); renderAuto();
+}
+function ready() { return D && D.units.length && D.students.length; }
+function counts(u) {
+  var done = 0, auto = 0;
+  D.students.forEach(function (s) { if (s.auto[u.unit]) auto++; else if (s.scores[u.unit] !== undefined && s.scores[u.unit] !== '') done++; });
+  return { done: done, auto: auto };
+}
+function renderTabs() {
+  var t = $('tabs'); t.innerHTML = '';
+  if (!ready()) return;
+  D.units.forEach(function (u, i) {
+    var c = counts(u), b = el('button', i === UI ? 'on' : ''); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === UI ? 'true' : 'false');
+    var h = el('b', '', u.unit); h.appendChild(el('small', '', u.points + '점')); b.appendChild(h);
+    b.appendChild(el('span', '', c.done + ' / ' + D.students.length + '명 채점' + (c.auto ? ' · 자동 ' + c.auto : '')));
+    b.onclick = function () { UI = i; renderTabs(); renderUnit(); };
+    t.appendChild(b);
   });
-  showSum(s.total, s.adjusted); c.appendChild(sum);
-  return c;
+}
+function chipsOf(s) {
+  var w = el('div', 'chips');
+  if (s.flag) w.appendChild(el('span', 'chip flag', s.flag));
+  if (D.autoReady && D.autoUnits && s.autoState) {
+    var c = el('span', 'chip ' + (s.autoState === 'failed' ? 'fail' : 'wait'), s.autoState === 'failed' ? '자동 채점 실패' : '자동 채점 기다림');
+    if (s.autoMsg) c.title = (s.autoState === 'failed' ? '' : '지난번 실패: ') + s.autoMsg;
+    w.appendChild(c);
+  }
+  return w;
+}
+function stEl(fk) {
+  var st = el('span', 'st');
+  function show(state, why) {
+    st.className = 'st' + (state === 'bad' ? ' bad' : state === 'wait' ? ' wait' : '');
+    st.textContent = state === 'wait' ? '저장 중…' : state === 'ok' ? '✔ 저장됨' : state === 'bad' ? '⚠ 저장 못 함 — ' + (why || '') : '';
+  }
+  return { el: st, show: show };
+}
+/** 점수 버튼 줄 — 문항별 표와 학생별 카드가 같이 씀 */
+function scoreRow(s, u, aiBox, onPick) {
+  var sc = el('div', 'sc'), lastBt = null, lastAt = 0, fk = D.form + '#' + s.key + '#' + u.unit;
+  sc.setAttribute('role', 'group'); sc.setAttribute('aria-label', s.no + '번 ' + s.name + ' ' + u.unit + ' 점수');
+  var cur = s.scores[u.unit], au = s.auto[u.unit];
+  for (var p = 0; p <= u.points; p += (u.step || 1)) (function (p) {
+    var bt = el('button', '', String(p)); bt.type = 'button'; bt.setAttribute('aria-label', p + '점');
+    if (cur !== undefined && cur !== '' && String(cur) === String(p)) bt.className = au ? 'auto' : 'on';   // 자동 점수는 점선 — 누르면 확정
+    bt.setAttribute('aria-pressed', bt.className === 'on' ? 'true' : 'false');
+    bt.onclick = function () {
+      var now = Date.now();
+      if (bt === lastBt && now - lastAt < 400) return;   // 두 번 눌림(더블클릭)은 한 번으로 — 두 번째가 「지우기」가 되지 않게
+      lastBt = bt; lastAt = now;
+      var clear = bt.className === 'on';
+      Array.prototype.forEach.call(sc.children, function (x) { x.className = ''; x.setAttribute('aria-pressed', 'false'); });
+      if (!clear) { bt.className = 'on'; bt.setAttribute('aria-pressed', 'true'); }
+      if (clear) delete s.scores[u.unit]; else s.scores[u.unit] = p;
+      delete s.auto[u.unit];
+      if (aiBox && aiBox.parentNode) aiBox.parentNode.removeChild(aiBox);
+      queueScore(D.form, s.key, u.unit, clear ? '' : p);
+      if (onPick) onPick();
+    };
+    sc.appendChild(bt);
+  })(p);
+  return sc;
+}
+function aiNote(s, u) {
+  var au = s.auto[u.unit];
+  return au ? el('div', 'ai', '자동 채점 ' + au.s + '점 — ' + (au.why || '') + ' (맞으면 점선 점수를 눌러 확정)') : null;
+}
+function hookMark(s, u, st) {
+  var fk = D.form + '#' + s.key + '#' + u.unit;
+  marks[fk] = function (state, why) {
+    st.show(state, why);
+    var box = state === 'bad' && st.el.closest('tr,.u');
+    if (box) Array.prototype.forEach.call(box.querySelectorAll('.sc button.on'), function (x) { x.className = ''; x.setAttribute('aria-pressed', 'false'); });
+  };
+  if (cells[fk]) st.show(cells[fk].state, cells[fk].why);
+}
+function renderUnit() {
+  $('rows').innerHTML = '';
+  $('rub').hidden = $('tbl').hidden = !ready();
+  if (!ready()) return;
+  var u = D.units[UI];
+  $('rubH').textContent = u.unit + ' 채점 기준 '; $('rubH').appendChild(el('small', '', '· ' + u.points + '점'));
+  $('rubT').textContent = u.rubric || '';
+  $('rub').hidden = !u.rubric;
+  $('tblH').textContent = D.form + '형 · ' + D.cls + '반 · ' + u.unit + ' 답';
+  D.students.forEach(function (s) {
+    var tr = el('tr'), who = el('td', 'who');
+    who.appendChild(el('b', '', (s.no || '?') + '번')); who.appendChild(el('span', 'nm', s.name));
+    var ch = chipsOf(s); if (s.pdf) { var a = el('a', '', 'PDF'); a.href = s.pdf; a.target = '_blank'; a.rel = 'noopener'; a.style.fontSize = '13px'; a.style.fontWeight = '700'; ch.appendChild(a); }
+    if (ch.children.length) who.appendChild(ch);
+    tr.appendChild(who);
+    var ans = el('td'), t = s.texts[u.unit] || '';
+    ans.appendChild(el('div', 'essay' + (t ? '' : ' empty'), t || '(안 씀)'));
+    var ai = aiNote(s, u); if (ai) ans.appendChild(ai);
+    tr.appendChild(ans);
+    var sct = el('td'); sct.appendChild(scoreRow(s, u, ai, function () { renderTabs(); foot(); })); tr.appendChild(sct);
+    var stt = el('td'), st = stEl(); stt.appendChild(st.el); tr.appendChild(stt); hookMark(s, u, st);
+    $('rows').appendChild(tr);
+  });
+  foot();
+  var nx = D.units[UI + 1];
+  $('nextBtn').textContent = nx ? nx.unit + ' 채점하기 →' : '학생별로 총점 보기 →';
+  $('nextBtn').onclick = function () { if (nx) { UI++; renderTabs(); renderUnit(); window.scrollTo(0, 0); } else setView('student'); };
+}
+function foot() {
+  var u = D.units[UI], c = counts(u);
+  $('footT').textContent = u.unit + ' — ' + D.students.length + '명 중 ' + c.done + '명 채점' + (c.auto ? ' · 자동 점수 확인 남음 ' + c.auto + '명' : '');
+}
+function renderStudents() {
+  var g = $('grid'); g.innerHTML = '';
+  if (!ready()) { $('stuH').textContent = '학생별 보기'; return; }
+  $('stuH').textContent = '학생별 보기 · ' + D.form + '형 ' + D.cls + '반 ' + D.students.length + '명';
+  if (VIEW !== 'student') return;   // 칸이 많아 보일 때만 그림
+  D.students.forEach(function (s) {
+    var c = el('article', 'scard'), h = el('header');
+    h.appendChild(el('h3', '', (s.no || '?') + '번 ' + s.name));
+    if (s.pdf) { var a = el('a', '', 'PDF'); a.href = s.pdf; a.target = '_blank'; a.rel = 'noopener'; a.style.fontWeight = '700'; h.appendChild(a); }
+    var tot = el('span', 'tot'); h.appendChild(tot);
+    function showSum(t, adj) { tot.textContent = '총점 ' + (t === '' || t == null ? 0 : t) + ' · 보정 ' + (adj === '' || adj == null ? '-' : adj); }
+    sums[D.form + '#' + s.key] = showSum; showSum(s.total, s.adjusted);
+    c.appendChild(h);
+    var ch = chipsOf(s); if (ch.children.length) { ch.style.marginTop = '-6px'; c.appendChild(ch); }
+    D.units.forEach(function (u) {
+      var g2 = el('div', 'u'), hh = el('div', 'u-h'), st = stEl();
+      hh.appendChild(el('b', '', u.unit)); hh.appendChild(el('small', '', u.points + '점')); hh.appendChild(st.el); g2.appendChild(hh);
+      if (u.rubric) { var rb = el('details', 'rb'); rb.appendChild(el('summary', '', '채점 기준')); rb.appendChild(el('div', '', u.rubric)); g2.appendChild(rb); }
+      var t = s.texts[u.unit] || ''; g2.appendChild(el('div', 'essay' + (t ? '' : ' empty'), t || '(안 씀)'));
+      var ai = aiNote(s, u); if (ai) g2.appendChild(ai);
+      g2.appendChild(scoreRow(s, u, ai, null)); hookMark(s, u, st);
+      c.appendChild(g2);
+    });
+    g.appendChild(c);
+  });
+}
+function renderAuto() {
+  var ul = $('autoInfo'); ul.innerHTML = '';
+  if (!D) return;
+  var nw = 0, nf = 0; D.students.forEach(function (s) { if (s.autoState === 'pending') nw++; if (s.autoState === 'failed') nf++; });
+  ul.appendChild(el('li', '', !D.autoUnits ? '이 시험에는 자동 채점할 칸이 없어요.' : D.autoReady ? '✔ 켜짐 — 자동 채점 칸 ' + D.autoUnits + '개' : '꺼짐 — 스크립트 속성 CLAUDE_API_KEY 가 없어요. 직접 채점은 그대로 돼요.'));
+  if (D.students.length) ul.appendChild(el('li', '', D.form + '형 ' + D.cls + '반: 기다리는 학생 ' + nw + '명 · 실패 ' + nf + '명' + (nf ? ' (실패한 학생은 직접 채점해요)' : '')));
 }
 </script></body></html>`;
 

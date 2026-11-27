@@ -43,6 +43,8 @@
    (2026-11-26) 선생님이 시트 주소를 주면 **구글 시트 커넥터로 읽고 쓸 수 있다**(디지털 문화·인공지능 논술형 확인) — 탭 추가·수식 같은 시트 손질은 커넥터로, 스크립트 동작을 바꿀 땐 아래 clasp 순서. 「결시」·「명단」 탭은 코드에 없고 시트에 둔 수식이라 새 시트를 만들면 직접 넣어야 함.
    (2026-11-26) answers.json 을 고치고 `exam-key --send` 를 빠뜨리면 시트 「설정」(채점 도우미·자동 채점이 쓰는 기준·문제 글)이 예전 것으로 남음 — 고친 뒤 꼭 보내고 커넥터로 F·H 열을 읽어 확인. 디지털 문화 스크립트는 `clasp list` 에서 「2026-2 디지털 문화…」.
    Do instead: 시트를 바꿔야 하면 Code.gs 에 기능(+ 선생님 열쇠 `?action=…`)을 넣고 가짜 시트 vm 시험 → scratchpad 에 `clasp clone` → clone 이 저장소 Code.gs 와 같은지 비교 → `clasp push` → `clasp create-version` → `clasp update-deployment <apiUrl 의 배포 ID> -V n`(주소 그대로) → 주소의 `version` 확인 → 열쇠로 호출(열쇠는 출력 금지). 라이브 시험 주소라 선생님 허락 먼저.
+0. **[2026-11-27] `clasp push` 는 그 폴더의 .gs/.js 를 모두 올림(비교용으로 둔 head.gs 까지 올라가 같은 이름 선언이 겹침) + 로컬에서 지워도 「Script is already up to date」로 원격 파일이 안 지워짐**
+   Do instead: clone 폴더에는 Code.js·appsscript.json 만 둔다(비교 파일은 다른 폴더). 잘못 올렸으면 새로 clone → 그 파일 지우고 Code.js 에 빈 줄 하나 더해 push(전체가 다시 올라가며 지워짐) → 다시 clone 해 파일 2개인지 확인 → 그 뒤에 create-version.
 0. **[2026-11-07] Bash 에 `gh` 가 없음(command not found) · 비공개 저장소는 GitHub API 가 404**
    Do instead: 공개 저장소는 Node `fetch` 로 api.github.com 을 읽고, 비공개는 `git clone --no-checkout` 뒤 `git show HEAD:<파일>`(git 자격 증명은 있음).
 0. **[2026-11-07] 한글·따옴표가 많은 긴 스크립트를 Bash heredoc 으로 넘기면 「unexpected EOF while looking for matching」으로 통째로 실패(인용 heredoc 이어도)**
