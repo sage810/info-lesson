@@ -94,6 +94,20 @@ node .claude/skills/lesson-new/references/docx-read.mjs "<채운 양식.docx>" >
 spec.md 의 원자료에는 양식 파일 이름을, 흐름 표는 `order.md` 순서(도입 2 · 전개 n · 정리 2, "없음"으로 뺀 카드는 빼고)로 적는다.
 채운 양식 파일은 `input/<단원>/` 에 두고 커밋하지 않는다.
 
+## 거꾸로 — 지금 활동지를 양식 docx 로 (2026-11-02 처음 · 2026-12-03 전 단원)
+
+선생님이 「지금 활동지를 양식 docx 로」 달라고 할 때. 선생님이 Word 로 고쳐 주면 `docx-read` 글을 만든 판과 diff 해 바뀐 곳만 활동지에 반영한다.
+- 놓는 곳: **`docs/templates/활동지/<단원 이름> <N>차시 활동지.docx`**(예 `데이터 분석 4차시 활동지.docx`). 수행평가·시험지는 만들지 않는다.
+- 차시마다 「✍️ 여기부터 작성」 글(docx-read 가 뽑는 모양 — `## 기본 정보` 표 · `## 도입` · `### 동기유발` · `제목:` · `내용:` · 표 · 표기)을 쓴 뒤
+  `references/fill-docx.mjs` 가 **선생님 양식 docx 의 ✍️ ~ 📎 사이만** 바꿔 끼운다(1쪽·📎 참고는 양식 그대로, ※ 안내도 스크립트가 넣음). jszip 은 scratchpad 에만(`npm i jszip`).
+  ```
+  node fill-docx.mjs "docs/templates/활동지 양식.docx" <글.md> "docs/templates/활동지/<이름>.docx"
+  ```
+- 확인: 만든 docx 를 다시 `docx-read` → ✍️~📎 사이 글이 넣은 글과 같아야 한다(※·빈 줄 빼고 diff). `docx-render.ps1` 로 쪽 그림 한두 장.
+- 옮기는 법: 학생이 보는 글을 **글자 그대로**(원문 오타도 고치지 않고 보고에만), 정답은 answers.json. 활동지에 없는 카드는 그 `###` 째 뺌(만들 때 「없음」과 같은 뜻).
+  예전 4탭 차시: 목표 카드 → 학습 목표, MISSION/ACTIVITY n → 활동 n(소제목 → `1. 2. 3.`), 맨 끝 퀴즈 → 형성평가, RECAP 표 → 핵심 정리, 주제 카드 큰 제목 아래 작은 글 → 학습주제 제시 내용(제목 빈칸 + [메모]).
+  양식 표기로 못 쓰는 것(굵은 글 · 번호 없는 소제목 · 상자 이름표 · 버튼 글 · 연한 글 · 채점 방식)은 `[메모]` 한 줄. `**굵게**` 는 docx-read 가 되읽지 못해 diff 가 깨지므로 쓰지 않는다.
+
 ## 양식 고치기
 
 양식 원본은 `references/template-docx.mjs`(docx 패키지는 scratchpad 에만 설치) → `docs/templates/활동지 양식.docx`.
