@@ -73,8 +73,30 @@ Claude Code 에게 말로 부탁하면 스킬이 알아서 합니다. 직접 할
 | 완성된 HTML 파일 들여오기 | "이 파일 06차시로 가져와줘" | `npm run import -- <파일> data-analysis/06` |
 | 4탭 화면을 지금 규칙대로 맞추기 (가져온 뒤·옛 차시) | "06 4탭 화면 최신으로" | `npm run portal-upgrade -- 06` (이미 적용된 건 건너뜀, `--dry` 로 미리 보기) |
 | 시간표·급식 데이터 갱신 | "NEIS 데이터 새로 받아서 반영" | `pwsh scripts/fetch-neis.ps1` → `npm run neis` → `npm run build` |
+| 다음 달 급식이 나오면 자동 갱신 (예약) | "3월 급식 나오면 업데이트해줘" | `pwsh scripts/neis-auto-update.ps1 -MealMonth 202703 -Register` — 아래 [급식 자동 업데이트 예약](#급식-자동-업데이트-예약) |
 | 내 컴퓨터에서 미리 보기 | — | `npm run build` → `npm run serve` |
 | 배포 | "완료, 올려줘" | 커밋 → `git push` (Pages 자동 배포) |
+
+## 급식 자동 업데이트 예약
+
+NEIS 급식은 한 달치씩 올라와요. 다음 달 급식이 언제 올라올지 모를 때 이 PC 의 **Windows 작업 스케줄러**에 예약해 두면, 올라온 날 알아서 받아 사이트에 올립니다.
+(NEIS 인증키가 이 PC 의 `scripts/neis.local.ps1` 에만 있어서 클라우드 예약은 못 써요.)
+
+| 할 일 | 명령 |
+|---|---|
+| 예약 걸기 | `pwsh scripts/neis-auto-update.ps1 -MealMonth 202703 -Register` (기한을 바꾸려면 `-Until 2027-03-31`) |
+| 시험 (올리지 않음) | `pwsh scripts/neis-auto-update.ps1 -MealMonth 202612 -DryRun` — 받기·검사까지 하고 `data/` 를 되돌림, 휴대폰 알림 앞에 `[시험]` |
+| 걸린 예약 보기 | `Get-ScheduledTask msi-neis-meal-*` (작업 이름 = `msi-neis-meal-<yyyyMM>`) |
+| 예약 지우기 | `Unregister-ScheduledTask msi-neis-meal-202703 -Confirm:$false` |
+| 지금 한 번 돌려 보기 | `Start-ScheduledTask msi-neis-meal-202703` |
+| 기록 | `%LOCALAPPDATA%\msi-neis-auto.log` |
+
+- **언제 확인하나**: 그 달 1일부터 매일 08:00. PC 가 꺼져 있었으면 켠 뒤 바로. 선생님이 로그인해 있을 때만 돌아요(git push·브라우저 검사 때문).
+- **올라왔으면**: `git pull` → 시간표 8주 + 그 달 급식 받기 → `npm run neis` → `npm run check` → `data/` 네 파일만 커밋 → `git push` → 휴대폰 알림 → 예약 스스로 지움.
+- **아직이면**: 아무것도 안 바꾸고 끝 — 다음 날 다시 확인.
+- **기한**(기본 = 다음 달 말일)이 지나도 안 올라오면: "안 올라와 끝냈어요" 알림 후 예약 지움.
+- **멈추는 경우**: `main` 브랜치가 아니거나 `data/` 에 커밋 안 된 변경이 있거나 검사가 실패하면 올리지 않고 "실패" 알림(받은 `data/` 는 되돌림) — Claude 에 "급식 자동 업데이트 실패 확인해줘".
+- 휴대폰 알림 주제는 `~/.claude/hooks/ntfy-notify.sh` 에서 읽어요(공개 저장소라 스크립트에 적지 않음).
 
 ## 제출을 선생님 드라이브로 모으기 (선택)
 
