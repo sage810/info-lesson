@@ -104,6 +104,7 @@
    Do instead: `pwsh scripts/fetch-neis.ps1 -TimetableWeeks 8` → `npm run neis` → check → push.
    (2026-11-01) 이 PC 의 pwsh 7 은 `$env:LOCALAPPDATA\Microsoft\WindowsApps\pwsh.exe`(winget). 「ERROR-290 인증키가 유효하지 않습니다」면 `neis.local.ps1` 키 따옴표 안 빈칸부터 확인. Apps Script 프록시엔 NEIS_KEY 가 없어 5줄만 옴.
    급식은 한 달치씩 덮어쓰므로 새 달이 시작된 뒤에 받는다. 근본 해결은 Apps Script 프록시(`neisProxy`).
+   (2026-12-03) "다음 달 급식 나오면 업데이트" = `pwsh scripts/neis-auto-update.ps1 -MealMonth yyyyMM -Register`(이 PC 작업 스케줄러, 그 달 1일부터 매일 08:00 → 올라오면 받기·check·push·폰 알림 후 스스로 지움, 기록 `%LOCALAPPDATA%\msi-neis-auto.log`). 키가 이 PC 에만 있어 클라우드 예약은 못 씀. 시험은 `-DryRun`.
 6. **[2026-09-30] SVG 그림에 width·height 가 없으면 "PDF로 저장하기"(html2canvas)에서 빈 칸**
    Do instead: `<svg width="96" height="96" viewBox="0 0 96 96">` 처럼 크기를 적고, 정답지 PDF 를 쪽 그림으로 뽑아 확인.
 7. **[2026-10-16] PDF 영역에 `color-mix()`·`color()` 가 있으면 "PDF로 저장하기"가 통째로 실패(html2canvas 1.4.1 이 못 읽음)**
